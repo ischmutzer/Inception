@@ -71,7 +71,6 @@ volumes:
     name: ischmutz_db_vol
   ischmutz_wp_vol:
     driver: local
-    
     driver_opts:
       type: none
       o: bind
