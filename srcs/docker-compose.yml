@@ -11,7 +11,7 @@ services:
       - .env
     volumes:
       # Volume for database persistence
-      - /home/${LOGIN}/data/mariadb:/var/lib/mysql
+      - ischmutz_db_vol:/var/lib/mysql
     secrets:
       - db_root_password
       - db_password
@@ -29,7 +29,7 @@ services:
       - .env
     volumes:
       # Volume for website persistence (shared with NGINX)
-      - /home/${LOGIN}/data/wp:/var/www/html
+      - ischmutz_wp_vol:/var/www/html
     secrets:
       - db_root_password
       - db_password
@@ -52,13 +52,30 @@ services:
       - .env
     volumes:
       # Access the website files from the WordPress volume
-      - /home/${LOGIN}/data/wp:/var/www/html
+      - ischmutz_wp_vol:/var/www/html
     ports:
       - "443:443"
     networks:
       - ischmutz_net
     depends_on:
       - wordpress
+
+volumes:
+  # Defines volumes for data persistence
+  ischmutz_db_vol:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${LOGIN}/data/mariadb
+    name: ischmutz_db_vol
+  ischmutz_wp_vol:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/${LOGIN}/data/wordpress
+    name: ischmutz_wp_vol
 
 networks:
   # Custom network for container communication

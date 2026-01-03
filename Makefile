@@ -1,5 +1,6 @@
 LOGIN = ischmutz
 COMPOSE_FILE = srcs/docker-compose.yml
+ENV_FILE=.env
 
 # Use the 'build' command to ensure it reads the Dockerfiles from the build context
 all: build up
