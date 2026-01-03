@@ -25,6 +25,28 @@ echo "site_user_pass"  > secrets/wp_user_password.txt
 
 Compose uses an `.env` file, create it next to `srcs/docker-compose.yml` with required variables (DB name/user, etc).
 
+```
+DOMAIN_NAME=login.42.fr
+LOGIN=<login>
+
+# Database connection for WordPress
+DB=login_db
+DB_USER=login_user
+
+# WordPress Admin/User setup
+WP_ADMIN_USER=wp_dev_login
+WP_ADMIN_EMAIL=login@42.fr
+WP_USER=wp_dummy_login
+WP_USER_EMAIL=login_2@42.fr
+
+# Volumes and Network names
+NETWORK_NAME=login_net
+DB_VOLUME=login_db_vol
+WP_VOLUME=login_wp_vol
+
+```
+Replace <login> with your username
+
 Secrets are exposed inside containers at `/run/secrets/<name>`.
 
 ## Build and launch
