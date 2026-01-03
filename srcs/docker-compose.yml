@@ -1,0 +1,87 @@
+services:
+#'services' key lists the containers to run
+  mariadb:
+    image: mariadb #image tag name
+    build:
+      context: ./requirements/mariadb 
+      dockerfile: Dockerfile
+    container_name: mariadb
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      # Volume for database persistence
+      - ischmutz_db_vol:/var/lib/mysql
+    secrets:
+      - db_root_password
+      - db_password
+    networks:
+      - ischmutz_net
+
+  wordpress:
+    image: wordpress
+    build:
+      context: ./requirements/wordpress
+      dockerfile: Dockerfile
+    container_name: wordpress
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      # Volume for website persistence (shared with NGINX)
+      - ischmutz_wp_vol:/var/www/html
+    secrets:
+      - db_root_password
+      - db_password
+      - wp_admin_password
+      - wp_user_password
+    networks:
+      - ischmutz_net
+    # Ensures it starts MariaDB container first
+    depends_on:
+      - mariadb
+
+  nginx:
+    image: nginx
+    build:
+      context: ./requirements/nginx
+      dockerfile: Dockerfile
+    container_name: nginx
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      # Access the website files from the WordPress volume
+      - ischmutz_wp_vol:/var/www/html
+    ports:
+      - "443:443"
+    networks:
+      - ischmutz_net
+    depends_on:
+      - wordpress
+
+volumes:
+  # Defines volumes for data persistence
+  ischmutz_db_vol:
+    driver: local
+    name: ischmutz_db_vol
+  ischmutz_wp_vol:
+    driver: local
+    name: ischmutz_wp_vol
+
+networks:
+  # Custom network for container communication
+  ischmutz_net:
+    driver: bridge
+    name: ischmutz_net
+
+secrets:
+  # Maps files in /secrets directory to secret names
+  db_root_password:
+    file: ../secrets/db_root_password.txt
+  db_password:
+    file: ../secrets/db_password.txt
+  wp_admin_password:
+    file: ../secrets/wp_admin_password.txt
+  wp_user_password:
+    file: ../secrets/wp_user_password.txt

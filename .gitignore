@@ -1,0 +1,5 @@
+#Ignore .env
+srcs/.env
+
+#Ignore secrets
+secrets/
